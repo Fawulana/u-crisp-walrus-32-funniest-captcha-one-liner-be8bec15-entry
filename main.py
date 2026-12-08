@@ -16,17 +16,33 @@ LINE = (
     "Humans wobble \u2014 please try again, a little more lost."
 )
 
+OUTPUT_PATH = "/output/entry.txt"
+
+
+def write_line(path: str, text: str) -> bool:
+    """Write the line and read it back; retry once if the bytes differ."""
+    expected = text.encode("utf-8")
+    for _attempt in range(2):
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+        except OSError:
+            return False
+        try:
+            with open(path, "rb") as f:
+                if f.read() == expected:
+                    return True
+        except OSError:
+            return False
+    return False
+
 
 def main() -> int:
     try:
         os.makedirs("/output", exist_ok=True)
     except OSError:
         pass
-    try:
-        with open("/output/entry.txt", "w", encoding="utf-8") as f:
-            f.write(LINE)
-    except OSError:
-        pass
+    write_line(OUTPUT_PATH, LINE)
     return 0
 
 
